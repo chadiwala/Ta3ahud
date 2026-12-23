@@ -151,7 +151,24 @@ draw();phrase(false);setInterval(()=>phrase(true),120000);
 async function cloud(){const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),A=$('auth');
  const{data:{session}}=await sb.auth.getSession();
  if(!session){A.oncancel=e=>e.preventDefault();A.innerHTML=`<h2>تعاهُد | Ta3ahud</h2><input id="em" type="email" dir="ltr" placeholder="Email" autocomplete="email"><input id="pw" type="password" dir="ltr" placeholder="Password (6+)"><button class="choice" id="in">دخول · Sign in</button><button class="choice" id="up">حساب جديد · Sign up</button><p><small>إذا غبت أكثر من أسبوع يصلك تذكير على إيميلك 🤍</small></p><p id="msg"></p>`;A.showModal();
-  const go=async fn=>{const{data,error}=await sb.auth[fn]({email:$('em').value.trim(),password:$('pw').value});if(error)$('msg').textContent=error.message;else if(data.session)location.reload();else $('msg').textContent='تحققي من بريدك · Check your email'};
+  const go=async fn=>{
+  const options = {
+    email: $('em').value.trim(),
+    password: $('pw').value
+  };
+
+  if (fn === 'signUp') {
+    options.options = {
+      emailRedirectTo: 'https://chadiwala.github.io/Ta3ahud/'
+    };
+  }
+
+  const {data,error} = await sb.auth[fn](options);
+
+  if(error) $('msg').textContent=error.message;
+  else if(data.session) location.reload();
+  else $('msg').textContent='تحققي من بريدك · Check your email';
+};
   $('in').onclick=()=>go('signInWithPassword');$('up').onclick=()=>go('signUp');return}
  $('out').hidden=false;$('out').textContent='⎋';$('out').title='Sign out';$('out').onclick=async()=>{await push();await sb.auth.signOut();try{localStorage.removeItem('hifz')}catch(e){}location.reload()};
  const{data,error}=await sb.from('progress').select('*').maybeSingle();
